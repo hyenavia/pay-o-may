@@ -1,7 +1,7 @@
 # ============================================================
-#  PAY O' MAY  (v0.3.9)
+#  PAY O' MAY  (v0.3.114)
 #  Gim novel visual edukasi kesadaran finansial mahasiswa perantauan
-#  Ren'Py 8.5.3
+#  Ren'Py 8.6.2
 # ============================================================
 
 # ------------------------------------------------------------
@@ -143,6 +143,8 @@ init python:
         Memindahkan sejumlah uang dari saldo 'uang jajan' ke pos 'dana darurat'.
         Mencerminkan konsep 'Pay Yourself First' di awal/pertengahan bulan.
         """
+        if jumlah <= 0 or store.uang < jumlah:
+            return
         store.uang -= jumlah
         store.dana_darurat += jumlah
         _lapor(_tr(_("Dipindah ke dana darurat: ")) + rp(jumlah), "#81d4fa")
@@ -190,6 +192,68 @@ init python:
         if 0 < n < 1000:
             n *= 1000
         return max(0, n)
+
+    def validasi_transfer_darurat(mode, teks_input, saldo_uang=None, saldo_dana=None):
+        """
+        Memvalidasi input nominal transfer dua arah antara uang saku dan dana darurat.
+        Mengembalikan tuple (nominal, valid, pesan_error).
+        """
+        u = store.uang if saldo_uang is None else saldo_uang
+        d = store.dana_darurat if saldo_dana is None else saldo_dana
+        max_sumber = u if mode == "setor" else d
+        teks_bersih = (teks_input or "").strip()
+        digit_saja = "".join(ch for ch in teks_bersih if ch.isdigit())
+        if digit_saja and 0 < max_sumber < 1000 and int(digit_saja) == max_sumber:
+            nominal = max_sumber
+        else:
+            nominal = baca_nominal_input(teks_input, 0)
+
+        if max_sumber <= 0:
+            err = _tr(_("Saldo uang saku kosong.")) if mode == "setor" else _tr(_("Saldo dana darurat kosong."))
+            return (nominal, False, err)
+        if not teks_bersih:
+            return (0, False, "")
+        if nominal <= 0:
+            return (0, False, _tr(_("Masukkan nominal lebih dari Rp 0.")))
+        if nominal > max_sumber:
+            prefix = _tr(_("Saldo uang saku tidak cukup (maks ")) if mode == "setor" else _tr(_("Saldo dana darurat tidak cukup (maks "))
+            return (nominal, False, prefix + rp(max_sumber) + ")")
+        return (nominal, True, "")
+
+    def proses_transfer_darurat(mode, teks_input):
+        """
+        Menjalankan pemindahan dana dua arah setelah lolos validasi.
+        Mengembalikan tuple (berhasil, nominal, pesan_error).
+        """
+        nominal, valid, err = validasi_transfer_darurat(mode, teks_input)
+        if not valid:
+            return (False, nominal, err)
+        if mode == "setor":
+            pindah_ke_dana(nominal)
+        else:
+            tarik_dari_dana(nominal)
+        return (True, nominal, "")
+
+    def eksekusi_transfer_hud(mode, teks_input):
+        """
+        Wrapper aksi HUD tanpa nilai balik (None) agar Function() tidak
+        mengakhiri interaksi dan memajukan dialog di balik modal.
+        """
+        proses_transfer_darurat(mode, teks_input)
+
+    def transfer_darurat_diizinkan():
+        """
+        Mengizinkan akses transfer HUD hanya di luar Prolog pra-alokasi,
+        panggilan Telepon Mama, pilihan menu cerita, input, dan Epilog.
+        """
+        if not getattr(store, "transfer_terbuka", False):
+            return False
+        if getattr(store, "telepon_mama", None):
+            return False
+        for scr in ("choice", "input", "kuesioner_pretest", "rekap_finansial", "pausa_menu"):
+            if renpy.get_screen(scr):
+                return False
+        return True
 
     # ---------- PLACEHOLDER GAMBAR OTOMATIS (FALLBACK) ----------
     def placeholder_bg(label, color):
@@ -256,6 +320,7 @@ default pakai_sprite_billa = True  # True jika memakai nama default Billa, False
 default telepon_mama = None        # Status panggilan telepon Mama ('senang', 'netral', 'khawatir', 'kecewa', atau None)
 default uang = 0                  # Saldo uang jajan aktif untuk belanja sehari-hari
 default dana_darurat = 0          # Saldo simpanan terpisah khusus keadaan darurat
+default transfer_terbuka = False  # True setelah alokasi awal Prolog selesai hingga sebelum Epilog
 default hutang = 0                # Total pokok tagihan utang PayLater
 default skor = 0                  # Akumulasi poin keputusan finansial yang bijak
 default skor_max = 24            # Skor maksimal (12 titik keputusan x 2 poin; +2 jika dilema Mama muncul)
@@ -410,23 +475,25 @@ screen hud():
                         xalign 1.0
                         yalign 0.5
 
-                # Tombol Tarik Dana Darurat ke Tabungan Utama (muncul jika ada dana darurat dan uang saku menipis)
-                if dana_darurat > 0 and uang < 350000:
-                    button:
-                        background Solid("#e6510022" if (uang < 150000 and el_ui_theme == "cream") else ("#ffb74d22" if uang < 150000 else ("#1976d222" if el_ui_theme == "cream" else "#81d4fa22")))
-                        hover_background Solid("#1976d244" if el_ui_theme == "cream" else "#81d4fa44")
-                        padding (el_u(3.5), el_u(1.8), el_u(3.5), el_u(1.8))
+                # Tombol Kelola Dana Darurat (Setor / Tarik dua arah)
+                $ _boleh_transfer = transfer_darurat_diizinkan()
+                button:
+                    background Solid(("#e6510022" if (uang < 150000 and el_ui_theme == "cream") else ("#ffb74d22" if uang < 150000 else ("#1976d222" if el_ui_theme == "cream" else "#81d4fa22"))) if _boleh_transfer else (el_ui_color(1) + "14"))
+                    hover_background Solid("#1976d244" if el_ui_theme == "cream" else "#81d4fa44")
+                    insensitive_background Solid(el_ui_color(1) + "14")
+                    padding (el_u(3.5), el_u(1.8), el_u(3.5), el_u(1.8))
+                    xfill True
+                    sensitive _boleh_transfer
+                    action Show("modal_dana_darurat")
+                    hbox:
                         xfill True
-                        action Show("modal_tarik_dana")
-                        hbox:
-                            xfill True
+                        yalign 0.5
+                        text (_("⇄ Kelola Dana Darurat") if _boleh_transfer else _("Transfer Terkunci")):
+                            style "el_ui_text"
+                            color (("#c62828" if (uang < 150000 and el_ui_theme == "cream") else ("#ffb74d" if uang < 150000 else ("#1976d2" if el_ui_theme == "cream" else "#81d4fa"))) if _boleh_transfer else el_ui_color(1))
+                            size el_u(5.4)
+                            bold True
                             yalign 0.5
-                            text _("⇄ Tarik ke Uang Saku"):
-                                style "el_ui_text"
-                                color ("#c62828" if (uang < 150000 and el_ui_theme == "cream") else ("#ffb74d" if uang < 150000 else ("#1976d2" if el_ui_theme == "cream" else "#81d4fa")))
-                                size el_u(5.6)
-                                bold True
-                                yalign 0.5
 
                 # Tagihan PayLater (jika berutang)
                 if hutang > 0:
@@ -630,11 +697,21 @@ screen layar_hp(app, judul, isi, warna="#4fc3f7"):
 
 
 # ------------------------------------------------------------
-# 5b. MODAL PENARIKAN DANA DARURAT KE TABUNGAN UTAMA
+# 5b. MODAL KELOLA DANA DARURAT DUA ARAH (SETOR & TARIK)
 # ------------------------------------------------------------
-screen modal_tarik_dana():
+screen modal_dana_darurat():
     modal True
     zorder 250
+
+    default mode_transfer = "setor"
+    default nominal_str = ""
+    $ _input_nominal = ScreenVariableInputValue("nominal_str", default=True, returnable=False)
+    $ _nominal, _valid, _err_msg = validasi_transfer_darurat(mode_transfer, nominal_str)
+    $ _max_sumber = uang if mode_transfer == "setor" else dana_darurat
+    $ _digits_only = "".join(ch for ch in (nominal_str or "") if ch.isdigit())
+    $ _is_shorthand = bool(_digits_only) and (0 < int(_digits_only) < 1000) and (_nominal != int(_digits_only))
+
+    key "game_menu" action Hide("modal_dana_darurat")
 
     # Backdrop gelap semi-transparan
     frame:
@@ -642,7 +719,7 @@ screen modal_tarik_dana():
         xfill True
         yfill True
         button:
-            action Hide("modal_tarik_dana")
+            action Hide("modal_dana_darurat")
             xfill True
             yfill True
 
@@ -650,145 +727,285 @@ screen modal_tarik_dana():
     frame:
         xalign 0.5
         yalign 0.5
-        xsize el_u(135)
+        xsize el_u(290)
         background el_ui_frame("menu_panel")
-        padding (el_u(9), el_u(8), el_u(9), el_u(8))
+        padding (el_u(14), el_u(10), el_u(14), el_u(10))
 
         vbox:
-            spacing el_u(3.5)
+            spacing el_u(4)
 
             # Header Modal
             hbox:
                 xfill True
                 yalign 0.5
                 hbox:
-                    spacing el_u(2.5)
+                    spacing el_u(4)
                     yalign 0.5
-                    add el_pj_path("icon_lock_idle") xsize el_u(8) ysize el_u(8) yalign 0.5
-                    text _("Tarik Dana Darurat"):
-                        style "el_ui_text"
-                        color el_ui_color()
-                        size el_u(7.5)
-                        bold True
-                        yalign 0.5
+                    add el_pj_path("icon_lock_idle") xsize el_u(10) ysize el_u(10) yalign 0.5
+                    vbox:
+                        spacing 0
+                        text _("Kelola Dana Darurat"):
+                            style "el_ui_text"
+                            color el_ui_color()
+                            size el_u(9)
+                            bold True
+                        text _("Transfer antar Rekening Utama & Bank Digital"):
+                            style "el_ui_text"
+                            color el_ui_color(1)
+                            size el_u(6.2)
                 button:
-                    action Hide("modal_tarik_dana")
+                    action Hide("modal_dana_darurat")
                     background None
-                    padding (el_u(3), el_u(1), el_u(3), el_u(1))
+                    xalign 1.0
+                    padding (el_u(4), el_u(2), el_u(4), el_u(2))
                     text "✕":
                         style "el_ui_text"
                         color el_ui_color(1)
-                        size el_u(7.5)
+                        size el_u(8.5)
                         bold True
 
-            text _("Cairkan simpanan dari kantong bank digital ke saldo uang saku harian:"):
-                style "el_ui_text"
-                color el_ui_color(1)
-                size el_u(6)
+            # Switch Mode: Setor vs Tarik
+            hbox:
+                spacing el_u(6)
+                xfill True
+                button:
+                    xsize el_u(128)
+                    padding (el_u(6), el_u(4), el_u(6), el_u(4))
+                    background Solid(("#3d7b7a" if el_ui_theme == "cream" else "#fac371") if mode_transfer == "setor" else (el_ui_color(1) + "22"))
+                    hover_background Solid("#3d7b7acc" if el_ui_theme == "cream" else "#fac371cc")
+                    action [SetScreenVariable("mode_transfer", "setor"), _input_nominal.Enable()]
+                    text _("+ Setor ke Darurat"):
+                        style "el_ui_text"
+                        color (("#fdf5cc" if el_ui_theme == "cream" else "#10182e") if mode_transfer == "setor" else el_ui_color(1))
+                        size el_u(6.8)
+                        bold True
+                        xalign 0.5
 
-            # Ringkasan Saldo Saat Ini
+                button:
+                    xsize el_u(128)
+                    padding (el_u(6), el_u(4), el_u(6), el_u(4))
+                    background Solid(("#1976d2" if el_ui_theme == "cream" else "#81d4fa") if mode_transfer == "tarik" else (el_ui_color(1) + "22"))
+                    hover_background Solid("#1976d2cc" if el_ui_theme == "cream" else "#81d4facc")
+                    action [SetScreenVariable("mode_transfer", "tarik"), _input_nominal.Enable()]
+                    text _("- Tarik ke Uang Saku"):
+                        style "el_ui_text"
+                        color (("#ffffff" if el_ui_theme == "cream" else "#10182e") if mode_transfer == "tarik" else el_ui_color(1))
+                        size el_u(6.8)
+                        bold True
+                        xalign 0.5
+
+            # Ringkasan Saldo & Pratinjau Hasil
             frame:
                 background Solid(el_ui_color(1) + "15")
-                padding (el_u(5), el_u(4), el_u(5), el_u(4))
+                padding (el_u(7), el_u(5), el_u(7), el_u(5))
                 xfill True
-                vbox:
-                    spacing el_u(2)
-                    hbox:
-                        xfill True
+                hbox:
+                    spacing el_u(8)
+                    xfill True
+                    $ warna_u = ("#2e7d32" if el_ui_theme == "cream" else "#a5d6a7") if uang >= 200000 else ("#c62828" if el_ui_theme == "cream" else "#ff8a80")
+                    $ warna_d = ("#1976d2" if el_ui_theme == "cream" else "#81d4fa")
+                    $ warna_ok = ("#2e7d32" if el_ui_theme == "cream" else "#a5d6a7")
+                    $ warna_kurang = ("#e65100" if el_ui_theme == "cream" else "#ffb74d")
+
+                    vbox:
+                        xsize el_u(120)
+                        spacing el_u(1)
+                        text _("Uang Saku Utama:"):
+                            style "el_ui_text"
+                            size el_u(6)
+                            color el_ui_color(1)
+                        text rp(uang):
+                            style "el_ui_text"
+                            size el_u(7.8)
+                            bold True
+                            color warna_u
+                        if _valid:
+                            $ _next_u = (uang - _nominal) if mode_transfer == "setor" else (uang + _nominal)
+                            text ("-> " + rp(_next_u)):
+                                style "el_ui_text"
+                                size el_u(6.2)
+                                bold True
+                                color (warna_kurang if mode_transfer == "setor" else warna_ok)
+
+                    vbox:
+                        xsize el_u(120)
+                        spacing el_u(1)
                         text _("Dana Darurat:"):
                             style "el_ui_text"
-                            size el_u(6.2)
+                            size el_u(6)
                             color el_ui_color(1)
                         text rp(dana_darurat):
                             style "el_ui_text"
-                            size el_u(6.8)
+                            size el_u(7.8)
                             bold True
-                            color ("#1976d2" if el_ui_theme == "cream" else "#81d4fa")
-                    hbox:
-                        xfill True
-                        text _("Uang Saku Utama:"):
-                            style "el_ui_text"
-                            size el_u(6.2)
-                            color el_ui_color(1)
-                        $ warna_u = ("#2e7d32" if el_ui_theme == "cream" else "#a5d6a7") if uang >= 200000 else ("#c62828" if el_ui_theme == "cream" else "#ff8a80")
-                        text rp(uang):
-                            style "el_ui_text"
-                            size el_u(6.8)
-                            bold True
-                            color warna_u
+                            color warna_d
+                        if _valid:
+                            $ _next_d = (dana_darurat + _nominal) if mode_transfer == "setor" else (dana_darurat - _nominal)
+                            text ("-> " + rp(_next_d)):
+                                style "el_ui_text"
+                                size el_u(6.2)
+                                bold True
+                                color (warna_ok if mode_transfer == "setor" else warna_kurang)
 
-            # Tombol-tombol Pilihan Nominal
+            # Input Nominal Bebas
             vbox:
-                spacing el_u(2.5)
+                spacing el_u(2)
                 xfill True
+                hbox:
+                    xfill True
+                    text _("Nominal Transfer (Rp)"):
+                        style "el_ui_text"
+                        color el_ui_color()
+                        size el_u(6.4)
+                        bold True
+                    text _("Ketik 150 -> Rp 150.000"):
+                        style "el_ui_text"
+                        color el_ui_color(1)
+                        size el_u(5.8)
+                        xalign 1.0
 
-                if dana_darurat >= 50000:
+                hbox:
+                    spacing el_u(5)
+                    xfill True
                     button:
+                        xsize el_u(208)
+                        key_events True
+                        background Solid("#ffffff88" if el_ui_theme == "cream" else "#00000044")
+                        hover_background Solid("#ffffffaa" if el_ui_theme == "cream" else "#00000066")
+                        padding (el_u(7), el_u(4), el_u(7), el_u(4))
+                        action _input_nominal.Enable()
+                        hbox:
+                            spacing el_u(4)
+                            yalign 0.5
+                            text "Rp":
+                                style "el_ui_text"
+                                color el_ui_color(1)
+                                size el_u(7.5)
+                                bold True
+                                yalign 0.5
+                            input:
+                                value _input_nominal
+                                allow "0123456789."
+                                length 9
+                                style "el_ui_text"
+                                color el_ui_color()
+                                size el_u(8.5)
+                                bold True
+                                xmaximum el_u(168)
+                                yalign 0.5
+                                action If(_valid, [Function(eksekusi_transfer_hud, mode_transfer, nominal_str), SetScreenVariable("nominal_str", ""), _input_nominal.Enable()], NullAction())
+
+                    button:
+                        xsize el_u(49)
                         background Solid(el_ui_color(1) + "22")
-                        hover_background Solid("#2e7d3244" if el_ui_theme == "cream" else "#4caf5044")
-                        padding (el_u(5), el_u(3.5), el_u(5), el_u(3.5))
-                        xfill True
-                        action [Function(tarik_dari_dana, 50000), Hide("modal_tarik_dana")]
-                        text _("+ Tarik Rp 50.000"):
+                        hover_background Solid(el_ui_color(1) + "44")
+                        padding (el_u(4), el_u(4.5), el_u(4), el_u(4.5))
+                        action [SetScreenVariable("nominal_str", ""), _input_nominal.Enable()]
+                        text _("Hapus"):
                             style "el_ui_text"
-                            color el_ui_color()
-                            size el_u(6.5)
-                            xalign 0.5
-
-                if dana_darurat >= 100000:
-                    button:
-                        background Solid(el_ui_color(1) + "22")
-                        hover_background Solid("#2e7d3244" if el_ui_theme == "cream" else "#4caf5044")
-                        padding (el_u(5), el_u(3.5), el_u(5), el_u(3.5))
-                        xfill True
-                        action [Function(tarik_dari_dana, 100000), Hide("modal_tarik_dana")]
-                        text _("+ Tarik Rp 100.000"):
-                            style "el_ui_text"
-                            color el_ui_color()
-                            size el_u(6.5)
-                            xalign 0.5
-
-                if dana_darurat >= 200000:
-                    button:
-                        background Solid(el_ui_color(1) + "22")
-                        hover_background Solid("#2e7d3244" if el_ui_theme == "cream" else "#4caf5044")
-                        padding (el_u(5), el_u(3.5), el_u(5), el_u(3.5))
-                        xfill True
-                        action [Function(tarik_dari_dana, 200000), Hide("modal_tarik_dana")]
-                        text _("+ Tarik Rp 200.000"):
-                            style "el_ui_text"
-                            color el_ui_color()
-                            size el_u(6.5)
-                            xalign 0.5
-
-                if dana_darurat > 0:
-                    button:
-                        background Solid("#1976d233" if el_ui_theme == "cream" else "#81d4fa33")
-                        hover_background Solid("#1976d266" if el_ui_theme == "cream" else "#81d4fa66")
-                        padding (el_u(5), el_u(3.5), el_u(5), el_u(3.5))
-                        xfill True
-                        action [Function(tarik_dari_dana, dana_darurat), Hide("modal_tarik_dana")]
-                        text (_("+ Tarik Semua Saldo: ") + rp(dana_darurat)):
-                            style "el_ui_text"
-                            color ("#1976d2" if el_ui_theme == "cream" else "#81d4fa")
-                            size el_u(6.5)
+                            color el_ui_color(1)
+                            size el_u(6.4)
                             bold True
                             xalign 0.5
+                            yalign 0.5
 
-            text _("💡 Menarik dana darurat akan mengurangi bunga pasif mingguan di bank digital."):
-                style "el_ui_text"
-                color ("#e65100" if el_ui_theme == "cream" else "#ffb74d")
-                size el_u(5.2)
+                # Umpan balik live validasi / pratinjau singkatan
+                if _err_msg:
+                    text _err_msg:
+                        style "el_ui_text"
+                        color ("#c62828" if el_ui_theme == "cream" else "#ff8a80")
+                        size el_u(5.8)
+                        bold True
+                elif _valid:
+                    $ _info_nom = (_("Akan diproses sebagai ") + rp(_nominal)) if _is_shorthand else ("= " + rp(_nominal))
+                    text _info_nom:
+                        style "el_ui_text"
+                        color ("#2e7d32" if el_ui_theme == "cream" else "#a5d6a7")
+                        size el_u(5.8)
+                        bold True
+                else:
+                    text _("Masukkan nominal atau pilih isi cepat di bawah."):
+                        style "el_ui_text"
+                        color el_ui_color(1)
+                        size el_u(5.8)
 
-            button:
-                action Hide("modal_tarik_dana")
-                background None
-                xalign 0.5
-                padding (el_u(4), el_u(2), el_u(4), el_u(2))
-                text _("Batal"):
+            # Tombol Isi Cepat (Preset Chips)
+            vbox:
+                spacing el_u(2)
+                xfill True
+                text _("Isi cepat nominal:"):
                     style "el_ui_text"
                     color el_ui_color(1)
-                    size el_u(6)
+                    size el_u(5.8)
+                hbox:
+                    spacing el_u(4)
+                    xfill True
+                    for _p_label, _p_val in [(_("50rb"), 50000), (_("100rb"), 100000), (_("200rb"), 200000), (_("Maks"), _max_sumber)]:
+                        $ _p_ok = (_max_sumber > 0 and _p_val > 0 and _p_val <= _max_sumber)
+                        button:
+                            xsize el_u(62)
+                            padding (el_u(3), el_u(3), el_u(3), el_u(3))
+                            background Solid(el_ui_color(1) + "22")
+                            hover_background Solid("#2e7d3244" if el_ui_theme == "cream" else "#4caf5044")
+                            insensitive_background Solid(el_ui_color(1) + "10")
+                            sensitive _p_ok
+                            action [SetScreenVariable("nominal_str", str(_p_val)), _input_nominal.Enable()]
+                            text _p_label:
+                                style "el_ui_text"
+                                color (el_ui_color() if _p_ok else el_ui_color(1))
+                                size el_u(6.2)
+                                bold True
+                                xalign 0.5
+
+            # Tips Edukatif Kontekstual
+            frame:
+                background Solid("#2e7d3218" if mode_transfer == "setor" else ("#1976d218" if el_ui_theme == "cream" else "#81d4fa18"))
+                padding (el_u(6), el_u(4), el_u(6), el_u(4))
+                xfill True
+                if mode_transfer == "setor":
+                    text _("💡 Dana di kantong darurat aman dari godaan jajan dan berbunga 0,25 persen/minggu."):
+                        style "el_ui_text"
+                        color ("#2e7d32" if el_ui_theme == "cream" else "#a5d6a7")
+                        size el_u(5.5)
+                else:
+                    text _("💡 Menarik dana darurat membantu kebutuhan mendesak, namun mengurangi bunga pasif mingguan."):
+                        style "el_ui_text"
+                        color ("#e65100" if el_ui_theme == "cream" else "#ffb74d")
+                        size el_u(5.5)
+
+            # Tombol Konfirmasi & Tutup
+            hbox:
+                spacing el_u(6)
+                xfill True
+                button:
+                    xsize el_u(80)
+                    padding (el_u(6), el_u(4.5), el_u(6), el_u(4.5))
+                    background Solid(el_ui_color(1) + "22")
+                    hover_background Solid(el_ui_color(1) + "44")
+                    action Hide("modal_dana_darurat")
+                    text _("Tutup"):
+                        style "el_ui_text"
+                        color el_ui_color(1)
+                        size el_u(6.8)
+                        bold True
+                        xalign 0.5
+
+                button:
+                    xsize el_u(176)
+                    padding (el_u(6), el_u(4.5), el_u(6), el_u(4.5))
+                    background Solid(("#3d7b7a" if el_ui_theme == "cream" else "#fac371") if mode_transfer == "setor" else ("#1976d2" if el_ui_theme == "cream" else "#81d4fa"))
+                    hover_background Solid("#2e7d32" if mode_transfer == "setor" else "#42a5f5")
+                    insensitive_background Solid(el_ui_color(1) + "18")
+                    sensitive _valid
+                    action [Function(eksekusi_transfer_hud, mode_transfer, nominal_str), SetScreenVariable("nominal_str", ""), _input_nominal.Enable()]
+                    text (_("Setor ke Dana Darurat") if mode_transfer == "setor" else _("Tarik ke Uang Saku")):
+                        style "el_ui_text"
+                        color (("#fdf5cc" if el_ui_theme == "cream" else "#10182e") if (_valid and mode_transfer == "setor") else (("#ffffff" if el_ui_theme == "cream" else "#10182e") if _valid else el_ui_color(1)))
+                        size el_u(6.8)
+                        bold True
+                        xalign 0.5
+
+    key "input_enter" action If(_valid, [Function(eksekusi_transfer_hud, mode_transfer, nominal_str), SetScreenVariable("nominal_str", ""), _input_nominal.Enable()], NullAction())
 
 
 # ------------------------------------------------------------
@@ -815,6 +1032,7 @@ label start:
     $ pretest_selesai = False
     $ posttest_dibuka = False
     $ posttest_selesai = False
+    $ transfer_terbuka = False
     $ skor = 0
     $ skor_max = 24
     $ jajan_nama = ""
@@ -922,6 +1140,7 @@ label nama_pemain:
     if pakai_sprite_billa:
         hide billa with dissolve
 
+    $ transfer_terbuka = True
     $ uang_awal_minggu = uang
     $ dana_awal_minggu = dana_darurat
 
@@ -1699,6 +1918,8 @@ label nama_pemain:
     # 2. Masih memiliki tanggungan PayLater -> Ending C
     # 3. Mandiri, sisa uang >= Rp 300rb, dana darurat >= Rp 100rb, skor >= 75% -> Ending A
     # 4. Selamat bertahan tanpa utang -> Ending B
+    $ transfer_terbuka = False
+    hide screen modal_dana_darurat
     scene bg akhir with el_shoreline_sweep
     show weather kelopak with dissolve
     $ musik(None, fadeout=1.5)
@@ -1892,6 +2113,18 @@ label menu_tarik_darurat:
             $ tarik_dari_dana(dana_darurat)
             "Seluruh dana darurat di bank digital dicairkan ke tabungan utama. Kamu kini tidak lagi memiliki bantalan darurat cadangan."
             tip "Menguras habis dana darurat membuatmu rentan jika terjadi musibah tak terduga berikutnya."
+
+        "Ketik sendiri nominal yang ingin ditarik." if dana_darurat > 0:
+            $ _default_tarik = str(min(dana_darurat, 50000))
+            $ input_tarik_manual = renpy.input(_("Masukkan nominal penarikan Dana Darurat (maks [t_dana], ketik 0 untuk batal):"), default=_default_tarik, allow="0123456789.", length=9)
+            $ nominal_tarik_manual = min(dana_darurat, baca_nominal_input(input_tarik_manual, 0))
+            if nominal_tarik_manual <= 0:
+                "Kamu membatalkan penarikan dan membiarkan dana darurat tetap tersimpan di bank digital."
+            else:
+                $ tarik_dari_dana(nominal_tarik_manual)
+                $ t_tarik_manual = rp(nominal_tarik_manual)
+                "Kamu mencairkan [t_tarik_manual] ke rekening utama untuk menambah napas uang saku harian."
+                tip "Mencairkan dana darurat secukupnya membantu menjaga kelangsungan kebutuhan pokok tanpa menguras seluruh cadangan sekaligus."
 
         "Jangan tarik, tetap bertahan dengan sisa uang saku yang ada.":
             "Kamu memilih tidak menyentuh dana darurat agar bunga simpanan di bank digital tetap berjalan maksimal."

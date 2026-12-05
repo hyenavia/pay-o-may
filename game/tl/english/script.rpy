@@ -1589,45 +1589,9 @@ translate english strings:
     old "Tarik dari dana darurat: +"
     new "Withdrawn from emergency fund: +"
 
-    # game/script.rpy:403
-    old "⇄ Tarik ke Uang Saku"
-    new "⇄ Withdraw to Allowance"
-
-    # game/script.rpy:647
-    old "Tarik Dana Darurat"
-    new "Withdraw Emergency Fund"
-
-    # game/script.rpy:663
-    old "Cairkan simpanan dari kantong bank digital ke saldo uang saku harian:"
-    new "Liquidate savings from digital bank pocket into daily allowance:"
-
-    # game/script.rpy:688
+    # game/script.rpy (modal_dana_darurat)
     old "Uang Saku Utama:"
     new "Main Daily Allowance:"
-
-    # game/script.rpy:711
-    old "+ Tarik Rp 50.000"
-    new "+ Withdraw Rp 50,000"
-
-    # game/script.rpy:724
-    old "+ Tarik Rp 100.000"
-    new "+ Withdraw Rp 100,000"
-
-    # game/script.rpy:737
-    old "+ Tarik Rp 200.000"
-    new "+ Withdraw Rp 200,000"
-
-    # game/script.rpy:750
-    old "+ Tarik Semua Saldo: "
-    new "+ Withdraw Entire Balance: "
-
-    # game/script.rpy:757
-    old "💡 Menarik dana darurat akan mengurangi bunga pasif mingguan di bank digital."
-    new "💡 Withdrawing emergency funds will reduce your weekly passive interest earnings in the digital bank."
-
-    # game/script.rpy:767
-    old "Batal"
-    new "Cancel"
 
     # game/script.rpy:1671
     old "Apakah kamu ingin mencairkan sebagian dana darurat ke tabungan utama?"
@@ -1845,4 +1809,138 @@ translate english nama_pemain_3289ec77:
 
     # sinta "Wah... harganya lumayan juga ya buat sekali jajan. Jangan sampai kebablasan di minggu depan ya."
     sinta "Wah... harganya lumayan juga ya buat sekali jajan. Jangan sampai kebablasan di minggu depan ya."
+
+# TODO: Translation updated at 2026-12-05 18:12
+
+# game/script.rpy:2108
+translate english menu_tarik_darurat_371126be:
+
+    # "Kamu membatalkan penarikan dan membiarkan dana darurat tetap tersimpan di bank digital."
+    "You cancel the withdrawal and leave your emergency fund safely in the digital bank."
+
+# game/script.rpy:2112
+translate english menu_tarik_darurat_a116ecde:
+
+    # "Kamu mencairkan [t_tarik_manual] ke rekening utama untuk menambah napas uang saku harian."
+    "You withdraw [t_tarik_manual] into your main account to give your daily living budget some breathing room."
+
+# game/script.rpy:2113
+translate english menu_tarik_darurat_65f96d18:
+
+    # tip "Mencairkan dana darurat secukupnya membantu menjaga kelangsungan kebutuhan pokok tanpa menguras seluruh cadangan sekaligus."
+    tip "Withdrawing just enough emergency funds keeps your essential needs covered without draining your entire safety buffer at once."
+
+translate english strings:
+
+    # game/script.rpy:208
+    old "Saldo uang saku kosong."
+    new "Main allowance balance is empty."
+
+    # game/script.rpy:208
+    old "Saldo dana darurat kosong."
+    new "Emergency fund balance is empty."
+
+    # game/script.rpy:213
+    old "Masukkan nominal lebih dari Rp 0."
+    new "Enter an amount greater than Rp 0."
+
+    # game/script.rpy:215
+    old "Saldo uang saku tidak cukup (maks "
+    new "Insufficient allowance balance (max "
+
+    # game/script.rpy:215
+    old "Saldo dana darurat tidak cukup (maks "
+    new "Insufficient emergency fund (max "
+
+    # game/script.rpy:480
+    old "⇄ Kelola Dana Darurat"
+    new "⇄ Manage Emergency Fund"
+
+    # game/script.rpy:480
+    old "Transfer Terkunci"
+    new "Transfers Locked"
+
+    # game/script.rpy:736
+    old "Kelola Dana Darurat"
+    new "Manage Emergency Fund"
+
+    # game/script.rpy:741
+    old "Transfer antar Rekening Utama & Bank Digital"
+    new "Transfer between Main Account & Digital Bank"
+
+    # game/script.rpy:766
+    old "+ Setor ke Darurat"
+    new "+ Deposit to Fund"
+
+    # game/script.rpy:779
+    old "- Tarik ke Uang Saku"
+    new "- Withdraw to Wallet"
+
+    # game/script.rpy:845
+    old "Nominal Transfer (Rp)"
+    new "Transfer Amount (Rp)"
+
+    # game/script.rpy:850
+    old "Ketik 150 -> Rp 150.000"
+    new "Type 150 -> Rp 150,000"
+
+    # game/script.rpy:892
+    old "Hapus"
+    new "Clear"
+
+    # game/script.rpy:908
+    old "Akan diproses sebagai "
+    new "Interpreted as "
+
+    # game/script.rpy:915
+    old "Masukkan nominal atau pilih isi cepat di bawah."
+    new "Enter an amount or pick a quick fill below."
+
+    # game/script.rpy:924
+    old "Isi cepat nominal:"
+    new "Quick fill amount:"
+
+    # game/script.rpy:931
+    old "50rb"
+    new "50k"
+
+    # game/script.rpy:931
+    old "100rb"
+    new "100k"
+
+    # game/script.rpy:931
+    old "200rb"
+    new "200k"
+
+    # game/script.rpy:931
+    old "Maks"
+    new "Max"
+
+    # game/script.rpy:954
+    old "💡 Dana di kantong darurat aman dari godaan jajan dan berbunga 0,25 persen/minggu."
+    new "💡 Money in the emergency pocket is safe from impulse spending and earns 0.25 percent/week."
+
+    # game/script.rpy:959
+    old "💡 Menarik dana darurat membantu kebutuhan mendesak, namun mengurangi bunga pasif mingguan."
+    new "💡 Withdrawing helps cover urgent needs, but reduces your weekly passive bank interest."
+
+    # game/script.rpy:974
+    old "Tutup"
+    new "Close"
+
+    # game/script.rpy:989
+    old "Setor ke Dana Darurat"
+    new "Deposit to Emergency Fund"
+
+    # game/script.rpy:989
+    old "Tarik ke Uang Saku"
+    new "Withdraw to Allowance"
+
+    # game/script.rpy:2103
+    old "Ketik sendiri nominal yang ingin ditarik."
+    new "Enter a custom amount to withdraw."
+
+    # game/script.rpy:2105
+    old "Masukkan nominal penarikan Dana Darurat (maks [t_dana], ketik 0 untuk batal):"
+    new "Enter Emergency Fund withdrawal amount (max [t_dana], type 0 to cancel):"
 

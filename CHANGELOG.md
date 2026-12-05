@@ -8,6 +8,152 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ---
 
+## [0.3.114] - 2026-12-05
+
+### 🇬🇧 English
+#### Added
+- **Airy Glassmorphism Panels & Fine Background Grain (`docs/`):**
+  - Styled Bento surfaces (`.bento-card`, `.bento-card-tint`, `.surface-band`, `.surface-band-mint`, floating header capsules) with **Airy 42%** semi-transparent Midnight glass (`backdrop-filter: blur(22px) saturate(140%)`), thin `1px` edge strokes, and top specular highlights (`inset 0 1px 0 rgba(255, 255, 255, 0.08)`), backed by soft ambient radial teal/gold/sky lights and `@media (prefers-reduced-transparency: reduce)` solid fallbacks.
+  - Added a fine `4.5%`-opacity inline SVG `feTurbulence` grain layer (`.bg-grain`) positioned fixed behind `.page-shell` (`z-index: 1` vs `z-index: 2`, `pointer-events: none`) so it adds subtle texture without obscuring text or intercepting clicks.
+  - Brightened `--text-muted` (`#AEBFD8`) and extended `tests/landing-logic.test.js` to verify WCAG AA `>= 4.5:1` contrast on composited Airy 42% glass, and bumped version to `0.3.114`.
+
+---
+
+### 🇮🇩 Bahasa Indonesia
+#### Ditambahkan (Added)
+- **Panel Glassmorphism Airy 42% & Tekstur Grain Halus (`docs/`):**
+  - Mengubah seluruh permukaan Bento (`.bento-card`, `.bento-card-tint`, `.surface-band`, `.surface-band-mint`, dan kapsul header) menjadi gaya kaca semi-transparan **Airy 42%** (`backdrop-filter: blur(22px) saturate(140%)`), garis tepi tipis `1px`, dan pantulan atas halus, lengkap dengan pendaran ambient *teal/gold* lembut di belakang panel serta fallback solid untuk `prefers-reduced-transparency`.
+  - Menambahkan tekstur *grain* halus (`opacity: 0.045`) via SVG `feTurbulence` pada `.bg-grain` di belakang `.page-shell` (`z-index: 1` di bawah `z-index: 2`, `pointer-events: none`) agar tidak menutupi teks maupun menghalangi klik.
+  - Memperjelas `--text-muted` (`#AEBFD8`), memperbarui uji kontras WCAG AA pada kaca semi-transparan di `tests/landing-logic.test.js`, dan menyelaraskan versi ke `0.3.114`.
+
+---
+
+## [0.3.113] - 2026-12-05
+
+### 🇬🇧 English
+#### Fixed
+- **Multi-Device Responsive Guardrails (Phone Portrait/Landscape, Tablet Portrait/Landscape, Desktop):**
+  - Wrapped `.vn-mama-call`, `.vn-phone-popup`, and `.vn-hud` inside a flex-wrapping `.vn-stage-bar` and moved `.vn-toast` into document flow so stage overlays wrap cleanly and never overlap (specifically resolving the `1024px` Tablet Landscape Step 2 Flash Sale vs. HUD collision).
+  - Adjusted the navigation drawer breakpoint to `max-width: 1080px`, kept `.nav-split-grid` on a single `54px` header row down to `641px` (preventing capsule clipping at `1024px` and oversized stacked headers at `768px`–`844px`), stacked `.vn-dialogue-grid` below `1140px`, and un-pinned `.navbar` on short landscape viewports (`max-height: 520px`).
+  - Synchronized minor patch version `0.3.113` across `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, `docs/script.js`, and `tests/landing-logic.test.js`.
+
+---
+
+### 🇮🇩 Bahasa Indonesia
+#### Diperbaiki (Fixed)
+- **Responsivitas Multi-Perangkat & Anti-Tabrakan Panel (HP/Tablet Portrait & Landscape, PC):**
+  - Membungkus `.vn-mama-call`, `.vn-phone-popup`, dan `.vn-hud` ke dalam `.vn-stage-bar` berbasis *flex-wrap* serta menempatkan `.vn-toast` secara relatif agar seluruh overlay panggung Mini-VN otomatis turun baris dan tidak pernah saling menimpa (termasuk saat notifikasi Flash Sale di lebar Tablet Landscape `1024px`).
+  - Menyesuaikan *breakpoint* menu navigasi drawer ke `max-width: 1080px`, menjaga header `.nav-split-grid` tetap 1 baris hingga `641px`, menumpuk `.vn-dialogue-grid` di bawah `1140px`, serta menonaktifkan `sticky` header pada layar landscape pendek (`max-height: 520px`).
+  - Menyelaraskan versi minor patch `0.3.113` pada `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, `docs/script.js`, dan `tests/landing-logic.test.js`.
+
+---
+
+## [0.3.112] - 2026-12-05
+
+### 🇬🇧 English
+#### Changed
+- **Balanced Widescreen Bento Proportions & Section Breathing Room (`docs/`):**
+  - Widened `.page-shell` from `1200px` to `1400px` with fluid side padding (`clamp(1.25rem, 2.8vw, 2.5rem)`), eliminating excess empty outer margins on widescreen desktops.
+  - Introduced two-tier spacing (`--bento-gap: 1.5rem` within Bento card groups and `--section-gap: 3rem` between major landing page sections) plus roomier internal panel padding (`1.85rem`–`2rem`) and a `.hero-group` wrapper in `docs/index.html`.
+  - Synchronized minor patch version `0.3.112` across `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, `docs/script.js`, and `tests/landing-logic.test.js`.
+
+---
+
+### 🇮🇩 Bahasa Indonesia
+#### Diubah (Changed)
+- **Proporsi Lebar Bento & Jarak Antar-Panel Lebih Lega (`docs/`):**
+  - Memperlebar `.page-shell` dari `1200px` menjadi `1400px` dengan padding sisi fluida (`clamp(1.25rem, 2.8vw, 2.5rem)`) agar tidak menyisakan ruang kosong berlebih di sisi kiri dan kanan layar desktop.
+  - Memisahkan jarak dua tingkat (`--bento-gap: 1.5rem` antar-kartu dalam satu grup dan `--section-gap: 3rem` antar-section utama) serta menambah ruang napas padding internal kartu (`1.85rem`–`2rem`) melalui pembungkus `.hero-group` pada `docs/index.html`.
+  - Menyelaraskan versi minor patch `0.3.112` pada `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, `docs/script.js`, dan `tests/landing-logic.test.js`.
+
+---
+
+## [0.3.111] - 2026-12-05
+
+### 🇬🇧 English
+#### Changed
+- **Midnight Gold & Teal Dark Palette Refinement (`docs/`):**
+  - Evolved the Minimal Dark landing page palette from neutral charcoal/white to **Midnight Gold & Teal** (`#0B1120` canvas, `#131C31` midnight indigo surfaces, `#13252F` teal-tinted Bento card, `#F4B860` warm coin-gold primary accent, and `#5EEAD4` teal-mint secondary accent) to harmonize with Pay o' May's in-game Midnight theme and financial aesthetic.
+  - Added subtle gold accents to the Hero headline (`title-accent`), version chip, `30% Wants` badge, range sliders, and PayLater principal meter while preserving WCAG AA contrast (`>= 4.5:1`).
+  - Synchronized minor patch version `0.3.111` across `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, `docs/script.js`, and `tests/landing-logic.test.js`.
+
+---
+
+### 🇮🇩 Bahasa Indonesia
+#### Diubah (Changed)
+- **Penyesuaian Palet Midnight Gold & Teal (`docs/`):**
+  - Memperbarui palet warna Minimal Dark dari abu-abu netral menjadi **Midnight Gold & Teal** (kanvas `#0B1120`, kartu `#131C31`, kartu aksen `#13252F`, aksen utama emas koin hangat `#F4B860`, dan aksen sekunder teal-mint `#5EEAD4`) agar selaras dengan tema *Midnight* di dalam gim dan identitas finansial Pay o' May.
+  - Memberi sentuhan emas hangat pada judul Hero (`title-accent`), lencana versi, badge `30% Gaya Hidup`, slider kalkulator, dan bilah pokok PayLater dengan tetap menjaga kontras WCAG AA (`>= 4.5:1`).
+  - Menyelaraskan versi minor patch `0.3.111` pada `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, `docs/script.js`, dan `tests/landing-logic.test.js`.
+
+---
+
+## [0.3.11] - 2026-12-05
+
+### 🇬🇧 English
+#### Changed
+- **Modern Minimalism Dark Landing Page Overhaul (`docs/`):**
+  - Redesigned the official landing page into a single **Minimal Dark** (`#0C0E12`) Bento layout featuring a floating split header capsule, asymmetric `7:5` Hero Bento (playable 3-scene Mini-VN stage paired with a sage-tinted mint-orb statement card and quick-download card), and unified Bento modules for the **Student Financial Lab**, **Dorm Contacts**, **Monthly E-Statement**, and platform downloads.
+  - Self-hosted the **Manrope** variable clean sans font (`docs/fonts/manrope-latin.woff2` and `docs/fonts/manrope-latin-ext.woff2`) and removed the multi-theme (`Cream`/`Sunset`/`Midnight`) and font (`Fredoka`/`Pixel`) switchers from the landing page while preserving `SFX` and `ID/EN` bilingual controls.
+  - Replaced decorative UI emojis with uniform stroke-weight inline SVG icons, refined WCAG AA contrast (`>= 4.5:1`), and updated `tests/landing-logic.test.js` contrast checks for the Minimal Dark palette.
+  - Synchronized project version `0.3.11` across `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, and `docs/script.js`.
+
+---
+
+### 🇮🇩 Bahasa Indonesia
+#### Diubah (Changed)
+- **Perombakan Tema Landing Page ke Modern Minimalism Dark (`docs/`):**
+  - Merancang ulang landing page resmi menjadi satu tema **Minimal Dark** (`#0C0E12`) bergaya Bento dengan *floating split header*, Hero Bento asimetris `7:5` (panggung demo Mini-VN 3 adegan di kiri serta kartu pernyataan beraksen *mint orb* dan kartu unduh cepat di kanan), serta modul Bento terpadu untuk **Lab Finansial**, **Kontak Kos**, **Rapor E-Statement**, dan unduhan platform.
+  - Menyematkan font lokal clean sans **Manrope** (`docs/fonts/manrope-latin.woff2` dan `docs/fonts/manrope-latin-ext.woff2`) serta menyederhanakan kontrol header dengan menghapus pengalih tema dan font sambil mempertahankan tombol `SFX` dan bahasa `ID/EN`.
+  - Mengganti emoji antarmuka dengan ikon SVG garis tipis yang seragam, menyesuaikan kontras WCAG AA (`>= 4.5:1`), dan memperbarui pengujian kontras di `tests/landing-logic.test.js`.
+  - Menyelaraskan nomor versi `0.3.11` pada `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, dan `docs/script.js`.
+
+---
+
+## [0.3.10] - 2026-12-05
+
+### 🇬🇧 English
+#### Added
+- **Interactive Playable Landing Page Redesign (Konsep A — Playable VN + M-Banking Stage):**
+  - Replaced the static dark-glassmorphism layout with a game-authentic *Everyday Life UI* interface featuring live theme switching (**Cream** default, **Sunset**, **Midnight**), a **Fredoka / PixelifySans** font toggle, and optional opt-in game SFX (`sfx_click`, `sfx_koin`, `sfx_notif`, `sfx_peringatan`, `sfx_tip`).
+  - Added a playable 3-scene Mini-VN hero demo (*Prologue Emergency Fund → Week 1 Viral Cafe → Night Flash Sale PayLater*) with live M-Banking HUD updates, simulated monthly living expense deductions, expression-reactive character sprites, and reachable paths to all 4 Endings (`A`, `B`, `C`, `D`).
+  - Unified the **Student Financial Lab** (`#lab`) combining the 50/30/20 allowance slider, two-way `Uang Saku ↔ Dana Darurat` pocket transfers (with `0.25%` weekly digital bank interest preview), and a 1–4 week **PayLater 5% weekly compound interest** simulator.
+  - Replaced static character and ending card grids with an interactive **Kontak Hape Kos** mood explorer (4 characters × 4 expressions) and a clickable **Monthly E-Statement** ending previewer, while preserving bilingual `ID`/`EN` localization and GitHub Release asset auto-resolution.
+  - Added a pure financial & Mini-VN logic module (`docs/logic.js`) and automated `node:test` suite (`tests/landing-logic.test.js`) verifying state transitions, overdraft handling, financial math, sprite paths, and bilingual parity.
+- **Two-Way M-Banking Emergency Fund Transfer with Custom Input (`modal_dana_darurat`):**
+  - Replaced the conditional HUD withdrawal-only button with a persistent **⇄ Manage Emergency Fund** button in `screen hud`, allowing players to deposit into (`Uang Saku -> Dana Darurat`) and withdraw from (`Dana Darurat -> Uang Saku`) their emergency fund anytime during active gameplay.
+  - Upgraded `modal_tarik_dana` into `screen modal_dana_darurat` with two mode tabs, a live free-amount numeric input (`ScreenVariableInputValue`, supporting shorthand inputs via `baca_nominal_input()`), quick-fill chips (`50k`, `100k`, `200k`, `Max`), real-time post-transfer balance previews, and validation errors (`validasi_transfer_darurat()` / `proses_transfer_darurat()`).
+  - Added story-flow guardrails (`transfer_darurat_diizinkan()` and `transfer_terbuka`) locking HUD transfers before Prologue initial allocation completes, during balance-sensitive menu choices, Mom's calls, input/research modals, and after entering the Epilogue.
+  - Added a custom withdrawal amount option in `menu_tarik_darurat` (`renpy.input` with safe clamping and `0` cancel support).
+  - Updated full English localization in `game/tl/english/script.rpy` and removed obsolete `modal_tarik_dana`-only string entries.
+#### Changed
+- **Version Bump to Major Patch 0.3.10:**
+  - Hardened `pindah_ke_dana()` to ignore non-positive or overflow transfers.
+  - Synchronized version `0.3.10` across `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, and `docs/script.js`.
+
+---
+
+### 🇮🇩 Bahasa Indonesia
+#### Ditambahkan (Added)
+- **Perombakan Total Landing Page Interaktif (Konsep A — Playable VN + M-Banking Stage):**
+  - Mengganti tata letak templat *dark glassmorphism* statis menjadi antarmuka khas *Everyday Life UI* lengkap dengan pengalih tema langsung (**Cream** bawaan, **Sunset**, **Midnight**), pengalih font **Fredoka / PixelifySans**, dan efek suara gim opsional (`sfx_click`, `sfx_koin`, `sfx_notif`, `sfx_peringatan`, `sfx_tip`).
+  - Menghadirkan **Demo Mini-VN 3 Adegan** yang bisa dimainkan langsung di bagian Hero (*Prolog Dana Darurat → Minggu 1 Kafe Viral → Malam Flash Sale PayLater*) dengan HUD M-Banking real-time, simulasi potongan kebutuhan pokok bulanan, perubahan sprite ekspresi tokoh, dan jalur menuju seluruh 4 Ending (`A`, `B`, `C`, `D`).
+  - Menyatukan **Lab Finansial Anak Kos** (`#lab`) yang menggabungkan kalkulator slider 50/30/20, simulator transfer dua arah `Uang Saku ↔ Dana Darurat` (berikut proyeksi bunga bank digital `0,25%/minggu`), dan simulasi bunga majemuk **PayLater 5%/minggu** selama 1–4 minggu.
+  - Mengganti grid kartu karakter dan ending statis menjadi **Kontak Hape Kos** interaktif (4 tokoh × 4 ekspresi) serta pratinjau **Rapor Keuangan Bulanan (E-Statement)** 4 Ending, tetap menjaga dukungan dwibahasa `ID`/`EN` dan auto-fetch tautan rilis GitHub terbaru.
+  - Menambahkan modul logika murni (`docs/logic.js`) dan suite pengujian `node:test` (`tests/landing-logic.test.js`) untuk menguji alur adegan, defisit PayLater, perhitungan finansial, kelengkapan aset gambar, dan paritas terjemahan.
+- **Transfer Dua Arah Dana Darurat M-Banking dengan Input Nominal Bebas (`modal_dana_darurat`):**
+  - Mengganti tombol kondisional tarik dana di `screen hud` menjadi satu tombol permanen **⇄ Kelola Dana Darurat**, sehingga pemain dapat menyetor ke dana darurat (`Uang Saku -> Dana Darurat`) maupun menarik kembali ke uang saku (`Dana Darurat -> Uang Saku`) kapan saja sepanjang permainan berjalan.
+  - Mengembangkan `modal_tarik_dana` menjadi `screen modal_dana_darurat` dengan tab 2 mode, kolom input nominal bebas (`ScreenVariableInputValue` dengan dukungan singkatan `baca_nominal_input()`), tombol isi cepat (`50rb`, `100rb`, `200rb`, `Maks`), pratinjau saldo setelah transfer, dan validasi batas saldo (`validasi_transfer_darurat()` / `proses_transfer_darurat()`).
+  - Menambahkan pengaman alur cerita (`transfer_darurat_diizinkan()` dan `transfer_terbuka`) yang mengunci transfer HUD sebelum alokasi awal Prolog selesai, saat pilihan menu cerita, panggilan Mama, layar input/kuesioner/rapor aktif, serta setelah masuk Epilog.
+  - Menambahkan pilihan ketik nominal sendiri pada `menu_tarik_darurat` (mendukung batas saldo dan ketik `0` untuk batal).
+  - Melengkapi terjemahan Bahasa Inggris pada `game/tl/english/script.rpy` dan membersihkan string lama yang hanya dipakai `modal_tarik_dana`.
+#### Diubah (Changed)
+- **Pembaruan Versi ke Major Patch 0.3.10:**
+  - Memperketat `pindah_ke_dana()` agar mengabaikan nominal `<= 0` atau melebihi saldo `uang`.
+  - Menyelaraskan nomor versi `0.3.10` pada `game/options.rpy`, `game/script.rpy`, `README.md`, `CHANGELOG.md`, `docs/index.html`, dan `docs/script.js`.
+
+---
+
 ## [0.3.9] - 2026-11-07
 
 ### 🇬🇧 English

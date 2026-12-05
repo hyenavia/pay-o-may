@@ -4,11 +4,11 @@
 
 **Language / Bahasa:** [🇮🇩 Bahasa Indonesia](#-bahasa-indonesia) • [🇬🇧 English](#-english)
 
-[![Engine](https://img.shields.io/badge/Engine-Ren'Py%208.5-blue.svg)](https://www.renpy.org/)
+[![Engine](https://img.shields.io/badge/Engine-Ren'Py%208.6-blue.svg)](https://www.renpy.org/)
 [![Python](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](https://www.python.org/)
 [![Methodology](https://img.shields.io/badge/Methodology-GDLC-orange.svg)](https://en.wikipedia.org/wiki/Video_game_development)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20|%20Android-lightgrey.svg)]()
-[![Version](https://img.shields.io/badge/Version-0.3.9-teal.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.3.114-teal.svg)](CHANGELOG.md)
 
 </div>
 
@@ -81,8 +81,8 @@ Gim **Pay o' May** dapat diunduh langsung untuk platform Windows PC dan perangka
 
 | Platform | Format Berkas | Status | Tautan Unduhan |
 | :--- | :--- | :--- | :--- |
-| 🪟 **Windows PC** | `PayoMay-0.3.3-pc.zip` (Standalone Executable) | Siap Main | [🔗 Unduh untuk Windows](https://drive.google.com/drive/folders/1y-or1POxvo8BAoI7AzyYqSQIEUpLPOaK?usp=sharing) |
-| 📱 **Android** | `cam.axcom.payomay-0.3.3-1792734216-release.apk` (Direct Install) | Siap Main | [🔗 Unduh APK Android](https://drive.google.com/drive/folders/1Vc10KSKxE-nm8-ji-it3tGMRei7bwDAj?usp=sharing) |
+| 🪟 **Windows PC** | `PayoMay-*-pc.zip` (Standalone Executable) | Siap Main | [🔗 Unduh di GitHub Releases](https://github.com/hyenavia/pay-o-may/releases/latest) |
+| 📱 **Android** | `cam.axcom.payomay-*-release.apk` (Direct Install) | Siap Main | [🔗 Unduh di GitHub Releases](https://github.com/hyenavia/pay-o-may/releases/latest) |
 
 > 💡 **Petunjuk Pengguna Android:**  
 > Jika menginstal file `.apk` secara manual di ponsel Android, pastikan mengaktifkan izin *"Install from Unknown Sources"* pada pengaturan keamanan perangkat.
@@ -92,7 +92,7 @@ Gim **Pay o' May** dapat diunduh langsung untuk platform Windows PC dan perangka
 ## 💻 Cara Menjalankan dari Kode Sumber
 
 ### Prasyarat
-- [Ren'Py SDK](https://www.renpy.org/latest.html) versi 8.2 atau yang lebih baru (disarankan Ren'Py 8.4+ / 8.5+).
+- [Ren'Py SDK](https://www.renpy.org/latest.html) versi 8.2 atau yang lebih baru (disarankan Ren'Py 8.6+).
 - Komputer dengan sistem operasi Windows, macOS, atau Linux.
 
 ### Langkah Instalasi
@@ -179,8 +179,8 @@ Game development followed the **Game Development Life Cycle (GDLC)** framework:
 
 | Platform | File Format | Status | Download Link |
 | :--- | :--- | :--- | :--- |
-| 🪟 **Windows PC** | `PayoMay-0.3.3-pc.zip` (Standalone Executable) | Ready to Play | [🔗 Download for Windows](https://drive.google.com/drive/folders/1y-or1POxvo8BAoI7AzyYqSQIEUpLPOaK?usp=sharing) |
-| 📱 **Android** | `cam.axcom.payomay-0.3.3-1792734216-release.apk` (Direct Install) | Ready to Play | [🔗 Download Android APK](https://drive.google.com/drive/folders/1Vc10KSKxE-nm8-ji-it3tGMRei7bwDAj?usp=sharing) |
+| 🪟 **Windows PC** | `PayoMay-*-pc.zip` (Standalone Executable) | Ready to Play | [🔗 Download on GitHub Releases](https://github.com/hyenavia/pay-o-may/releases/latest) |
+| 📱 **Android** | `cam.axcom.payomay-*-release.apk` (Direct Install) | Ready to Play | [🔗 Download on GitHub Releases](https://github.com/hyenavia/pay-o-may/releases/latest) |
 
 > 💡 **Android Installation Note:**  
 > If manually installing the `.apk` file, ensure *"Install from Unknown Sources"* is enabled in your device security settings.
@@ -190,7 +190,7 @@ Game development followed the **Game Development Life Cycle (GDLC)** framework:
 ## 💻 Running from Source Code
 
 ### Prerequisites
-- [Ren'Py SDK](https://www.renpy.org/latest.html) version 8.2 or higher (recommended Ren'Py 8.4+ / 8.5+).
+- [Ren'Py SDK](https://www.renpy.org/latest.html) version 8.2 or higher (recommended Ren'Py 8.6+).
 - Computer running Windows, macOS, or Linux.
 
 ### Steps
