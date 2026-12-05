@@ -176,6 +176,8 @@ jobs:
         env:
           ANDROID_NDK_HOME: ""
           RAPT_NO_TERMS: "1"
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           mkdir -p "${{ runner.temp }}/dist"
